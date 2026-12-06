@@ -27,7 +27,7 @@ Browse **11 independent, responsive homepages** with their own visual styles. Th
 
 ## Architecture and deployment
 
-- Each page is independent and self-contained with inline HTML, CSS, and vanilla JavaScript.
+- Each design has a standalone HTML route. Kickgent's content pages share local CSS and JavaScript under `kickgent/assets`; the other designs are self-contained.
 - `index.html` at the repository root is the **11-design showcase**.
 - Six reference-edition folders retain their `design-audit.xml` files.
 - Existing root-level compatibility links and `.nojekyll` remain intact.
