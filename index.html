@@ -988,6 +988,41 @@
         padding: 9px 17px;
         font-weight: 700;
       }
+      .themeforest-card.awaiting-source .card-footer {
+        grid-template-columns: 1fr;
+      }
+      .themeforest-card.awaiting-source .open-action {
+        border-left: 0;
+      }
+      .art-themeforest {
+        background:
+          radial-gradient(ellipse at 74% 66%, #cdfb8233, transparent 58%),
+          linear-gradient(130deg, #14212c, #1c3032);
+        color: #f4f7ed;
+      }
+      .art-themeforest .mini-name {
+        color: #f4f7ed;
+      }
+      .art-themeforest .mini-kicker {
+        color: #c6e8a4;
+      }
+      .art-themeforest .mini-headline {
+        font-size: 3.2em;
+        line-height: 1.04;
+      }
+      .art-themeforest .mini-headline em {
+        color: var(--lime);
+        font-style: normal;
+      }
+      .art-themeforest .mini-pill {
+        background: var(--lime);
+        color: #14200d;
+      }
+      .themeforest-error {
+        margin: 0 0 18px;
+        color: #ffb6a8;
+        font-size: 13px;
+      }
       /* Individual miniature site art: visual identity intentionally independent */
       .art-obsidian {
         background: radial-gradient(ellipse at 70% 70%, #215b5e55, transparent 55%), #09131b;
@@ -2330,7 +2365,8 @@
         >
         <nav class="nav-links" aria-label="Primary navigation">
           <a href="#gallery">The collection</a><a href="#originals">Original concepts</a
-          ><a href="#references">Reference editions</a>
+          ><a href="#references">Reference editions</a
+          ><a href="#themeforest">ThemeForest picks</a>
         </nav>
         <a class="header-action" href="#gallery"
           >Explore 11 designs <span aria-hidden="true">↗</span></a
@@ -2359,6 +2395,7 @@
               <div class="metric"><b>11</b><span>working homepages</span></div>
               <div class="metric"><b>05</b><span>original concepts</span></div>
               <div class="metric"><b>06</b><span>reference editions</span></div>
+              <div class="metric"><b>100</b><span>ThemeForest picks</span></div>
             </div>
           </div>
           <div class="hero-stage" aria-hidden="true">
@@ -2402,16 +2439,24 @@
           <div class="controls" role="group" aria-label="Design collection filters">
             <div class="filter-tabs">
               <button type="button" class="filter-tab active" data-filter="all" aria-pressed="true">
-                All designs <span>11</span></button
+                All designs <span data-count-for="all">111</span></button
               ><button type="button" class="filter-tab" data-filter="original" aria-pressed="false">
-                Original concepts <span>05</span></button
+                Original concepts <span data-count-for="original">05</span></button
               ><button
                 type="button"
                 class="filter-tab"
                 data-filter="reference"
                 aria-pressed="false"
               >
-                Reference editions <span>06</span>
+                Reference editions <span data-count-for="reference">06</span>
+              </button
+              ><button
+                type="button"
+                class="filter-tab"
+                data-filter="themeforest"
+                aria-pressed="false"
+              >
+                ThemeForest picks <span data-count-for="themeforest">100</span>
               </button>
             </div>
             <label class="search-wrap"
@@ -2437,7 +2482,7 @@
           <div class="results-line">
             <span id="result-count" role="status" aria-live="polite">11 of 11 designs</span
             ><span class="legend"
-              ><i aria-hidden="true"></i> Select a card to preview the live site</span
+              ><i aria-hidden="true"></i> Preview a homepage or view a ThemeForest listing</span
             >
           </div>
           <section class="design-group" id="originals" aria-labelledby="originals-label">
@@ -3349,6 +3394,23 @@
               </article>
             </div>
           </section>
+          <section class="design-group" id="themeforest" aria-labelledby="themeforest-label">
+            <div class="group-heading">
+              <div class="group-title">
+                <span class="number">03 /</span>
+                <h3 id="themeforest-label">
+                  ThemeForest picks
+                  <span style="color: #8b9cab; font-size: 0.67em; font-weight: 450">(100)</span>
+                </h3>
+              </div>
+              <p>
+                100 homepage layouts chosen from ThemeForest, queued for conversion to HTML,
+                Tailwind, and JavaScript.
+              </p>
+            </div>
+            <p id="themeforest-error" class="themeforest-error" role="alert" hidden></p>
+            <div class="card-grid" id="themeforest-grid" aria-busy="true"></div>
+          </section>
           <div id="empty-state" class="empty-state" hidden>
             <h3>No designs found.</h3>
             <p>Try a different name, style, or color.</p>
@@ -3423,13 +3485,26 @@
       (() => {
         "use strict";
         const tabs = [...document.querySelectorAll("[data-filter]")];
-        const cards = [...document.querySelectorAll(".design-card")];
         const groups = [...document.querySelectorAll(".design-group")];
         const input = document.querySelector("#design-search");
         const count = document.querySelector("#result-count");
         const empty = document.querySelector("#empty-state");
+        const themeforestGrid = document.querySelector("#themeforest-grid");
+        const themeforestError = document.querySelector("#themeforest-error");
+        let cards = [];
         let filter = "all";
+        const escapeHtml = (value) =>
+          String(value).replace(/[&<>"']/g, (char) =>
+            ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char],
+          );
+        const countFor = (family) => {
+          const familyCount = cards.filter((card) => card.dataset.family === family).length;
+          const pendingPicks = themeforestGrid.getAttribute("aria-busy") === "true" ? 100 : 0;
+          if (family === "all") return cards.length + pendingPicks;
+          return family === "themeforest" ? familyCount + pendingPicks : familyCount;
+        };
         const apply = () => {
+          cards = [...document.querySelectorAll(".design-card")];
           const q = input.value.trim().toLowerCase();
           let shown = 0;
           for (const card of cards) {
@@ -3442,9 +3517,17 @@
           for (const group of groups) {
             group.hidden = ![...group.querySelectorAll(".design-card")].some((c) => !c.hidden);
           }
-          count.textContent = shown + " of 11 designs";
+          if (!themeforestError.hidden) themeforestError.closest(".design-group").hidden = false;
+          for (const tally of document.querySelectorAll("[data-count-for]")) {
+            const family = tally.dataset.countFor;
+            const value = countFor(family);
+            tally.textContent =
+              family === "original" || family === "reference" ? String(value).padStart(2, "0") : String(value);
+          }
+          count.textContent = shown + " of " + countFor("all") + " designs";
           empty.hidden = shown > 0;
         };
+        window.__galleryRefresh = apply;
         tabs.forEach((tab) =>
           tab.addEventListener("click", () => {
             filter = tab.dataset.filter;
@@ -3463,6 +3546,132 @@
           input.focus();
         });
         apply();
+        const renderThemeforestCard = (pick, index) => {
+          const required = ["slug", "name", "category", "format", "author", "url", "note", "status"];
+          if (!pick || typeof pick !== "object" || required.some((key) => typeof pick[key] !== "string")) {
+            throw new TypeError("Invalid ThemeForest pick data.");
+          }
+          if (
+            !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(pick.slug) ||
+            !/^https:\/\/themeforest\.net\/item\/[a-z0-9-]+\/\d+$/.test(pick.url)
+          ) {
+            throw new TypeError("Invalid ThemeForest pick link.");
+          }
+          const converted = pick.status === "converted";
+          if (!converted && pick.status !== "awaiting-source") {
+            throw new TypeError("Invalid ThemeForest pick status.");
+          }
+          const route = "themeforest/" + pick.slug + "/";
+          if (converted && pick.preview !== route) {
+            throw new TypeError("Invalid ThemeForest preview path.");
+          }
+          const name = escapeHtml(pick.name);
+          const category = escapeHtml(pick.category);
+          const format = escapeHtml(pick.format);
+          const author = escapeHtml(pick.author);
+          const note = escapeHtml(pick.note || pick.category + " home page layout by " + pick.author + ".");
+          const statusText = converted ? "Converted" : "Awaiting source";
+          const listing = escapeHtml(pick.url);
+          const search = escapeHtml(
+            [pick.name, pick.category, pick.format, pick.author, pick.note, pick.status].join(" ").toLowerCase(),
+          );
+          const artboard =
+            '<div class="artboard art-themeforest"><div class="mini-top"><span class="mini-name">' +
+            name +
+            '</span><span class="mini-menu">' +
+            format +
+            '</span></div><div class="mini-copy"><span class="mini-kicker">' +
+            category +
+            '</span><div class="mini-headline">A homepage<br><em>to explore.</em></div><span class="mini-pill">' +
+            statusText +
+            ' <b aria-hidden="true">↗</b></span></div></div>';
+          const poster = converted
+            ? '<button class="poster-trigger" type="button" data-preview="' +
+              escapeHtml(route) +
+              '" data-name="' +
+              name +
+              '" aria-label="Preview ' +
+              name +
+              ' homepage">' +
+              artboard +
+              '<span class="poster-hover"><span class="hover-ring">↗</span><span>Live preview</span></span></button>'
+            : '<a class="poster-trigger" href="' +
+              listing +
+              '" target="_blank" rel="noopener noreferrer" aria-label="View ' +
+              name +
+              ' on ThemeForest">' +
+              artboard +
+              '<span class="poster-hover"><span class="hover-ring">↗</span><span>View listing</span></span></a>';
+          const footer = converted
+            ? '<button class="preview-action" type="button" data-preview="' +
+              escapeHtml(route) +
+              '" data-name="' +
+              name +
+              '"><span>Preview design</span><span aria-hidden="true">↗</span></button><a class="open-action" href="' +
+              escapeHtml(route) +
+              '" target="_blank" rel="noopener noreferrer">Open website <span aria-hidden="true">↗</span></a>'
+            : '<a class="open-action" href="' +
+              listing +
+              '" target="_blank" rel="noopener noreferrer">View on ThemeForest <span aria-hidden="true">↗</span></a>';
+          return (
+            '<article class="design-card themeforest-card ' +
+            (converted ? "converted" : "awaiting-source") +
+            '" data-family="themeforest" data-search="' +
+            search +
+            '"><div class="card-top"><span class="card-index">/' +
+            String(index + 12).padStart(3, "0") +
+            '</span><span class="card-type">ThemeForest pick</span></div>' +
+            poster +
+            '<div class="card-main"><div class="card-title-row"><h3>' +
+            name +
+            '</h3><span class="tone">' +
+            format +
+            '</span></div><p>' +
+            note +
+            '</p><div class="card-tags"><span>' +
+            category +
+            "</span><span>" +
+            author +
+            "</span><span>" +
+            statusText +
+            '</span></div></div><div class="card-footer">' +
+            footer +
+            '</div><div class="card-meta"><a class="reference-link" href="' +
+            listing +
+            '" target="_blank" rel="noopener noreferrer" aria-label="View original ThemeForest listing for ' +
+            name +
+            '">Reference listing <span aria-hidden="true">↗</span></a><span class="source-note">' +
+            statusText +
+            "</span></div></article>"
+          );
+        };
+        fetch("themeforest/picks.json")
+          .then((response) => {
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            return response.json();
+          })
+          .then((picks) => {
+            if (!Array.isArray(picks) || picks.length !== 100) {
+              throw new TypeError("Expected 100 ThemeForest picks.");
+            }
+            const fragment = document.createDocumentFragment();
+            picks.forEach((pick, index) => {
+              const template = document.createElement("template");
+              template.innerHTML = renderThemeforestCard(pick, index);
+              fragment.append(template.content);
+            });
+            themeforestGrid.replaceChildren(fragment);
+            themeforestGrid.setAttribute("aria-busy", "false");
+            themeforestError.hidden = true;
+            apply();
+          })
+          .catch((error) => {
+            console.error("Could not load themeforest/picks.json.", error);
+            themeforestError.textContent = "Could not load themeforest/picks.json.";
+            themeforestError.hidden = false;
+            themeforestGrid.setAttribute("aria-busy", "false");
+            apply();
+          });
         const dialog = document.querySelector("#preview-dialog");
         const frame = document.querySelector("#preview-frame");
         const device = document.querySelector("#iframe-device");
@@ -3477,17 +3686,18 @@
           mobile.setAttribute("aria-pressed", String(mode === "mobile"));
           frame.title = title.textContent + " — " + mode + " live preview";
         };
-        for (const button of document.querySelectorAll("[data-preview]"))
-          button.addEventListener("click", () => {
-            opener = button;
-            let route = button.dataset.preview;
-            title.textContent = button.dataset.name;
-            frame.src = route;
-            full.href = route;
-            setDevice("desktop");
-            if (typeof dialog.showModal === "function") dialog.showModal();
-            else window.open(route, "_blank", "noopener,noreferrer");
-          });
+        document.addEventListener("click", (event) => {
+          const button = event.target.closest("[data-preview]");
+          if (!button) return;
+          opener = button;
+          const route = button.dataset.preview;
+          title.textContent = button.dataset.name;
+          frame.src = route;
+          full.href = route;
+          setDevice("desktop");
+          if (typeof dialog.showModal === "function") dialog.showModal();
+          else window.open(route, "_blank", "noopener,noreferrer");
+        });
         desktop.addEventListener("click", () => setDevice("desktop"));
         mobile.addEventListener("click", () => setDevice("mobile"));
         document.querySelector("#preview-close").addEventListener("click", () => dialog.close());

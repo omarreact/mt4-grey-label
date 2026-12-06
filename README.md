@@ -25,10 +25,14 @@ Browse **11 independent, responsive homepages** with their own visual styles. Th
 | Kickgent | [Open](https://omarreact.github.io/mt4-grey-label/kickgent/) | `kickgent/index.html` |
 | Flowvy | [Open](https://omarreact.github.io/mt4-grey-label/flowvy/) | `flowvy/index.html` |
 
+## ThemeForest picks
+
+The gallery also lists 100 ThemeForest references in `themeforest/picks.json`; these are queued for conversion and do not include purchased source files or copied assets. See [`themeforest/README.md`](themeforest/README.md) for the licensing and conversion workflow.
+
 ## Architecture and deployment
 
 - Each design has a standalone HTML route. Kickgent's content pages share local CSS and JavaScript under `kickgent/assets`; the other designs are self-contained.
-- `index.html` at the repository root is the **11-design showcase**.
+- `index.html` at the repository root is the **11-homepage showcase with 100 ThemeForest references**.
 - Six reference-edition folders retain their `design-audit.xml` files.
 - Existing root-level compatibility links and `.nojekyll` remain intact.
 - GitHub Pages publishes from `main`; commits trigger its existing build-and-deploy workflow.
