@@ -10,6 +10,8 @@
 4. Set status converted and add preview: `themeforest/<slug>/` in `picks.json`.
 5. For client project, swap client content and move layout to any stack.
 
+The original, neutral starter in [`_starter/`](_starter/) is separate from the pick catalog and is not based on a specific ThemeForest layout. Its copy is data-driven in `content.json`; rebuild its local Tailwind stylesheet with `npm run starter:build`.
+
 ## Analyze a public demo
 
 Analyze one rendered public demo at a time and save only your own observations
