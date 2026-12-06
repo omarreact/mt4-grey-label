@@ -1,0 +1,12 @@
+{
+  "name": "mt4-grey-label",
+  "private": true,
+  "scripts": {
+    "themeforest:add-demo-links": "node scripts/add-demo-links.mjs",
+    "themeforest:validate": "node scripts/validate-picks.mjs",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0"
+  }
+}
