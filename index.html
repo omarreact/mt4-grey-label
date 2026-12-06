@@ -989,10 +989,15 @@
         font-weight: 700;
       }
       .themeforest-card.awaiting-source .card-footer {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .themeforest-card.awaiting-source .open-action {
-        border-left: 0;
+        border-left: 1px solid var(--line);
+      }
+      .themeforest-card .author-demo-action {
+        grid-column: 1 / -1;
+        border-top: 1px solid var(--line);
+        justify-content: flex-start;
       }
       .art-themeforest {
         background:
@@ -3547,13 +3552,35 @@
         });
         apply();
         const renderThemeforestCard = (pick, index) => {
-          const required = ["slug", "name", "category", "format", "author", "url", "note", "status"];
-          if (!pick || typeof pick !== "object" || required.some((key) => typeof pick[key] !== "string")) {
+          const required = [
+            "slug",
+            "name",
+            "category",
+            "format",
+            "author",
+            "url",
+            "note",
+            "status",
+            "demo",
+          ];
+          if (
+            !pick ||
+            typeof pick !== "object" ||
+            required.some((key) => typeof pick[key] !== "string") ||
+            (pick.author_demo !== undefined && typeof pick.author_demo !== "string")
+          ) {
             throw new TypeError("Invalid ThemeForest pick data.");
           }
+          const urlMatch = pick.url.match(/^https:\/\/themeforest\.net\/item\/([a-z0-9-]+)\/(\d+)$/);
+          const demoMatch = pick.demo.match(
+            /^https:\/\/preview\.themeforest\.net\/item\/([a-z0-9-]+)\/full_screen_preview\/(\d+)$/,
+          );
           if (
             !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(pick.slug) ||
-            !/^https:\/\/themeforest\.net\/item\/[a-z0-9-]+\/\d+$/.test(pick.url)
+            !urlMatch ||
+            !demoMatch ||
+            demoMatch[1] !== urlMatch[1] ||
+            demoMatch[2] !== urlMatch[2]
           ) {
             throw new TypeError("Invalid ThemeForest pick link.");
           }
@@ -3572,6 +3599,24 @@
           const note = escapeHtml(pick.note || pick.category + " home page layout by " + pick.author + ".");
           const statusText = converted ? "Converted" : "Awaiting source";
           const listing = escapeHtml(pick.url);
+          const demo = escapeHtml(pick.demo);
+          const authorDemoValue = pick.author_demo?.trim() ?? "";
+          let authorDemoLink = "";
+          if (authorDemoValue) {
+            let authorDemoUrl;
+            try {
+              authorDemoUrl = new URL(authorDemoValue);
+            } catch {
+              throw new TypeError("Invalid author demo link.");
+            }
+            if (!["http:", "https:"].includes(authorDemoUrl.protocol)) {
+              throw new TypeError("Invalid author demo link.");
+            }
+            authorDemoLink =
+              '<a class="preview-action author-demo-action" href="' +
+              escapeHtml(authorDemoUrl.href) +
+              '" target="_blank" rel="noopener noreferrer">Author demo <span aria-hidden="true">↗</span></a>';
+          }
           const search = escapeHtml(
             [pick.name, pick.category, pick.format, pick.author, pick.note, pick.status].join(" ").toLowerCase(),
           );
@@ -3609,13 +3654,18 @@
               name +
               '"><span>Preview design</span><span aria-hidden="true">↗</span></button><a class="open-action" href="' +
               escapeHtml(route) +
-              '" target="_blank" rel="noopener noreferrer">Open website <span aria-hidden="true">↗</span></a>'
-            : '<a class="open-action" href="' +
+              '" target="_blank" rel="noopener noreferrer">Open website <span aria-hidden="true">↗</span></a>' +
+              authorDemoLink
+            : '<a class="preview-action" href="' +
               listing +
-              '" target="_blank" rel="noopener noreferrer">View on ThemeForest <span aria-hidden="true">↗</span></a>';
+              '" target="_blank" rel="noopener noreferrer">View on ThemeForest <span aria-hidden="true">↗</span></a><a class="open-action" href="' +
+              demo +
+              '" target="_blank" rel="noopener noreferrer">Live demo <span aria-hidden="true">↗</span></a>' +
+              authorDemoLink;
           return (
             '<article class="design-card themeforest-card ' +
             (converted ? "converted" : "awaiting-source") +
+            (authorDemoValue ? " has-author-demo" : "") +
             '" data-family="themeforest" data-search="' +
             search +
             '"><div class="card-top"><span class="card-index">/' +
