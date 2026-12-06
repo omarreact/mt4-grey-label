@@ -38,6 +38,13 @@ The gallery also lists 100 ThemeForest references in `themeforest/picks.json`; t
 - GitHub Pages publishes from `main`; commits trigger its existing build-and-deploy workflow.
 - The gallery's previews load their corresponding pages on demand, so opening the gallery does not immediately load eleven iframes.
 
+Analyze one public rendered demo with the observation-only
+[`themeforest/ANALYSIS.md`](themeforest/ANALYSIS.md) workflow and its
+[`themeforest/_analysis/TEMPLATE.md`](themeforest/_analysis/TEMPLATE.md).
+Before submitting a page, run `npm run themeforest:check-originality`; the same
+guard runs on pushes and pull requests. It detects obvious leakage only and
+cannot prove originality.
+
 ---
 
 ## Archived notes from the earlier six-design gallery
