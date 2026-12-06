@@ -2,12 +2,14 @@
   "name": "mt4-grey-label",
   "private": true,
   "scripts": {
+    "starter:build": "tailwindcss -i themeforest/_starter/src/tailwind.css -o themeforest/_starter/assets/tailwind.css --content themeforest/_starter/index.html --minify",
     "themeforest:add-demo-links": "node scripts/add-demo-links.mjs",
     "themeforest:validate": "node scripts/validate-picks.mjs",
     "themeforest:check-originality": "node scripts/check-originality.mjs",
     "test:browser": "playwright test"
   },
   "devDependencies": {
-    "@playwright/test": "^1.55.0"
+    "@playwright/test": "^1.55.0",
+    "tailwindcss": "^3.4.17"
   }
 }

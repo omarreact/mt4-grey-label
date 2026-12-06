@@ -30,7 +30,7 @@ const errors = [];
 let scannedFiles = 0;
 
 for (const entry of await readdir(themeforestPath, { withFileTypes: true })) {
-  if (!entry.isDirectory() || entry.name.startsWith('_')) continue;
+  if (!entry.isDirectory() || (entry.name.startsWith('_') && entry.name !== '_starter')) continue;
   await scanDirectory(path.join(themeforestPath, entry.name));
 }
 
