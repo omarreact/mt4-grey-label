@@ -4,6 +4,7 @@
   "scripts": {
     "themeforest:add-demo-links": "node scripts/add-demo-links.mjs",
     "themeforest:validate": "node scripts/validate-picks.mjs",
+    "themeforest:check-originality": "node scripts/check-originality.mjs",
     "test:browser": "playwright test"
   },
   "devDependencies": {
